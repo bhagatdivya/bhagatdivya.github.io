@@ -74,6 +74,12 @@ a.card:hover{text-decoration:none;border-color:var(--sage)}
 .card .go{margin-top:auto;padding-top:10px;font-size:14.5px;color:var(--sage)}
 .card .go.soon{color:var(--muted);font-style:italic;font-family:var(--display);font-size:16px}
 .writing{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.card.feature{grid-column:1/-1;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center}
+.card.feature .ftext{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fvis{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center;font-size:13.5px;color:var(--muted)}
+.fvis .seedbox{grid-row:1/5;border:1px solid var(--sage);border-radius:4px;padding:10px 12px;font-family:var(--display);font-size:15px;color:var(--ink);background:var(--paper);line-height:1.3}
+.fvis div:not(.seedbox){border:1px solid var(--rule);border-radius:4px;padding:6px 10px;background:var(--paper)}
+.fvis b{font-family:var(--display);font-weight:400;color:var(--sage);font-size:17px;margin-right:6px}
 
 .about{display:grid;grid-template-columns:1fr 1.5fr;gap:56px}
 .about p{margin:0 0 14px;max-width:34em}
@@ -110,6 +116,7 @@ footer{border-top:1px solid var(--rule);padding-block:28px;color:var(--muted);fo
   .hero{gap:32px;padding-block:52px}
   .oval{width:200px}
   .cards,.cards.two,.writing,.about{grid-template-columns:1fr;gap:20px}
+  .card.feature{grid-template-columns:1fr;gap:18px}
   .rgroup{grid-template-columns:1fr;gap:10px}
   section{padding-block:52px}
 }
@@ -147,18 +154,34 @@ footer{border-top:1px solid var(--rule);padding-block:28px;color:var(--muted);fo
   <section id="home-work"><div class="wrap">
     <div class="sec-head"><h2>Selected work</h2><span>2021 – 2026</span></div>
     <div class="cards two">
+      <a class="card feature" href="ai-marketing-engine.html">
+        <div class="ftext">
+          <div class="meta">Thinking on Paper · AI marketing workflow · New</div>
+          <div class="num">34</div>
+          <h3>Scaling Creativity with AI</h3>
+          <p>Designing a brand-grounded AI marketing engine, from strategy to execution. Claude and Notion turned my essays into 34 Instagram assets in my brand voice, with me as editor-in-chief.</p>
+          <span class="go">Read the case →</span>
+        </div>
+        <div class="fvis" aria-hidden="true">
+          <div class="seedbox">1 voice guide<br>+ my essays</div>
+          <div><b>3</b>essays published</div>
+          <div><b>9</b>Instagram posts live</div>
+          <div><b>25</b>in the content bank</div>
+          <div><b>5</b>layers of context and review</div>
+        </div>
+      </a>
       <a class="card" href="#thought-over-design">
         <div class="meta">Thought Over Design · Sales enablement</div>
         <div class="num">$100K+</div>
-        <h3>A lead-scoring system that sharpened the pipeline</h3>
+        <h3>A lead qualification system that brought in revenue</h3>
         <p>Scored inbound leads against the ideal customer profile and turned positioning into sales narratives that closed two deals.</p>
         <span class="go">Read the case →</span>
       </a>
       <a class="card" href="#whole-truth">
         <div class="meta">The Whole Truth · Product positioning</div>
-        <div class="num">100+</div>
+        <div class="num">Bestseller</div>
         <h3>Finding the positioning gap for a new protein</h3>
-        <p>A competitive map of 100+ brands shaped the packaging and messaging of what became the brand's bestseller.</p>
+        <p>Mapped 100+ protein brands to find a position no one owned. The product became the brand's bestseller.</p>
         <span class="go">Read the case →</span>
       </a>
       <a class="card" href="#trunativ">
@@ -245,7 +268,7 @@ footer{border-top:1px solid var(--rule);padding-block:28px;color:var(--muted);fo
 <main id="view-thought-over-design" data-view hidden><div class="wrap page">
   <a class="back" href="#home-work">← All work</a>
   <div class="eyebrow">Thought Over Design · Marketing &amp; Growth Lead · 2024 – 2025</div>
-  <h1>A lead-scoring system that sharpened the pipeline</h1>
+  <h1>A lead qualification system that brought in revenue</h1>
   <p class="lede">A brand strategy studio that sold positioning to others had no system for finding and qualifying its own clients.</p>
   <div class="facts"><div><b>$100K+</b><span>in client deals closed</span></div><div><b>50K</b><span>monthly LinkedIn impressions</span></div></div>
   <div class="story">

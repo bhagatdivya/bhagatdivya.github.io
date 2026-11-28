@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scaling Creativity with AI · Divya Bhagat</title>
+<meta name="description" content="Case study: designing a brand-grounded AI marketing engine with Claude and Notion, from strategy to execution.">
+<meta property="og:title" content="Scaling Creativity with AI · Divya Bhagat">
+<meta property="og:description" content="Designing a brand-grounded AI marketing engine, from strategy to execution.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bhagatdivya.github.io/ai-marketing-engine.html">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300;1,6..72,400&family=Libre+Franklin:wght@300;400;500&family=Playfair+Display:ital,wght@0,500;1,500&family=DM+Sans:wght@400;500&family=DM+Mono&display=swap">
+<style>
+/* Same tokens, type and rhythm as index.html. Thinking on Paper's own brand colours appear only inside the output mockups. */
+:root{
+  --paper:#F6F2E9; --card:#FBF8F1; --ink:#2B2E28; --muted:#6E7266;
+  --rule:#E3DDCF; --sage:#4E6B4F; --sage-soft:#E6EBDF;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --butter:#FFFFED; --sun:#FFEB99; --parch:#F4F1EA; --nblack:#212121; --red:#CC0000; --char:#262627;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#1C1E1A; --card:#232621; --ink:#E9E6DC; --muted:#A3A698;
+  --rule:#34382F; --sage:#A9C3A6; --sage-soft:#2C3329; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#1C1E1A; --card:#232621; --ink:#E9E6DC; --muted:#A3A698;
+  --rule:#34382F; --sage:#A9C3A6; --sage-soft:#2C3329; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-weight:300;font-size:16.5px;line-height:1.7}
+a{color:var(--sage);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:1.5px solid var(--sage);outline-offset:3px;border-radius:3px}
+b{font-weight:500}
+.wrap{max-width:960px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;text-wrap:balance;margin:0}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);font-weight:400}
+.muted{color:var(--muted)}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:18px;flex-wrap:wrap}
+nav .name{font-family:var(--display);font-size:20px;color:var(--ink)}
+nav ul{list-style:none;display:flex;gap:28px;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{color:var(--muted);font-size:14.5px}
+nav ul a:hover{color:var(--ink);text-decoration:none}
+.links{display:flex;gap:24px;flex-wrap:wrap;font-size:15px}
+.links a{border-bottom:1px solid var(--sage);padding-bottom:2px}
+.links a:hover{text-decoration:none;opacity:.75}
+
+/* Hero */
+.page{padding-block:56px 24px}
+.back{font-size:14px;display:inline-block;margin-bottom:28px}
+.page h1{font-size:clamp(38px,5.4vw,56px);font-weight:300;margin:12px 0 14px}
+.page h1 em{font-style:italic;color:var(--sage)}
+.lede{font-size:19px;color:var(--muted);max-width:34em;margin:0 0 32px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-block:22px;border-block:1px solid var(--rule);margin-bottom:18px}
+.facts b{display:block;font-family:var(--display);font-weight:300;font-size:34px;line-height:1.15;color:var(--sage)}
+.facts span{font-size:13.5px;color:var(--muted);display:block;line-height:1.45}
+.status{font-size:14px;color:var(--muted);margin:0 0 36px;padding-left:14px;border-left:2px solid var(--sage)}
+.meta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;font-size:15px;margin-bottom:40px}
+.meta-row h3{font-family:var(--body);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);font-weight:400;margin-bottom:4px}
+.meta-row p{margin:0}
+
+/* At a glance */
+.glance{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:28px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.glance .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:6px}
+.glance p{margin:0;font-size:15.5px;line-height:1.55}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;font-size:13.5px;padding:6px 12px;border:1px solid var(--rule);border-radius:999px;color:var(--muted)}
+.toc a:hover{border-color:var(--sage);color:var(--ink);text-decoration:none}
+
+/* Sections */
+section{padding-block:64px;border-top:1px solid var(--rule);scroll-margin-top:70px}
+.sh{margin-bottom:30px;max-width:44em}
+.sh h2{font-size:clamp(26px,3.4vw,34px);margin:10px 0 10px}
+.sh p{margin:0;color:var(--muted);font-size:17px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:24px;min-width:0}
+.card h3{font-size:20px;margin-bottom:6px}
+.card p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+.card .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+.lbl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:34px 0 14px}
+.note{font-size:14px;color:var(--muted);margin-top:18px}
+blockquote.pq{margin:0;font-family:var(--display);font-style:italic;font-size:21px;line-height:1.45;color:var(--sage)}
+blockquote.pq cite{display:block;font-family:var(--body);font-style:normal;font-size:13px;color:var(--muted);margin-top:8px}
+
+/* 01: time bar */
+.timebar{display:flex;height:46px;border-radius:4px;overflow:hidden;border:1px solid var(--rule);margin-top:6px}
+.timebar div{display:flex;align-items:center;padding:0 12px;font-size:13px;white-space:nowrap;overflow:hidden}
+.tb1{flex:40;background:var(--sage);color:var(--paper)}
+.tb2{flex:30;background:color-mix(in srgb,var(--sage) 62%,var(--paper));color:var(--paper)}
+.tb3{flex:20;background:var(--sage-soft);color:var(--ink)}
+.tb4{flex:10;background:var(--card);color:var(--muted)}
+.cons .ic{font-family:var(--display);font-size:30px;color:var(--sage);line-height:1;margin-bottom:12px}
+
+/* 02: channel flow */
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:12px}
+.flow .arrow{align-self:center;color:var(--sage);font-size:22px}
+.flow .card{text-align:left}
+.flow .role{font-family:var(--display);font-style:italic;color:var(--sage);font-size:18px;margin-bottom:4px}
+
+/* 03: layers */
+.arch{display:grid;grid-template-columns:1fr 54px;gap:0}
+.layers{display:grid;gap:10px}
+.layer{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;background:var(--card);border:1px solid var(--rule);border-left:3px solid var(--sage);border-radius:4px;padding:16px 20px}
+.layer.human{background:var(--sage-soft);border-color:var(--sage)}
+.layer .n{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage)}
+.layer h3{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);white-space:nowrap}
+.loop{position:relative}
+.loop::before{content:"";position:absolute;left:14px;top:26px;bottom:26px;width:22px;border:1.5px solid var(--sage);border-left:none;border-radius:0 12px 12px 0}
+.loop span{position:absolute;left:44px;top:50%;transform:translate(-50%,-50%) rotate(90deg);white-space:nowrap;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);background:var(--paper);padding:0 6px}
+.schema{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.schema th,.schema td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.schema th{font-weight:400;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);background:var(--paper)}
+.schema tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--sage-soft);color:var(--ink);margin:1px 2px 1px 0}
+.tablewrap{overflow-x:auto}
+
+/* 04: inputs/outputs */
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{font-family:"DM Mono",ui-monospace,monospace;font-size:13.5px;background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:8px 12px}
+.say{width:100%;border-collapse:collapse;font-size:14.5px}
+.say td{padding:10px 0;border-top:1px solid var(--rule);vertical-align:top}
+.say td:first-child{padding-right:16px;color:var(--ink)}
+.say td:last-child{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.say th{font-weight:400;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);text-align:left;padding-bottom:6px}
+.inlist{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px;color:var(--muted)}
+
+/* Output mockups in Thinking on Paper's own brand */
+.out{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+.doc{background:#FFFDF7;color:#212121;border:1px solid var(--rule);border-radius:4px;padding:28px 30px;font-family:"DM Sans",sans-serif;font-size:15px;line-height:1.65}
+.doc .src{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#CC0000;margin-bottom:12px}
+.doc h4{font-family:"Playfair Display",serif;font-weight:500;font-size:22px;line-height:1.25;margin:0 0 14px}
+.doc p{margin:0 0 12px}
+.doc .pull{font-family:"Playfair Display",serif;font-style:italic;font-size:19px;border-left:3px solid #CC0000;padding-left:14px;margin:16px 0 0}
+.script{background:#262627;color:#F4F1EA;border-radius:4px;padding:26px 28px;font-family:"DM Sans",sans-serif;font-size:14.5px;line-height:1.65}
+.script .src{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#FFEB99;margin-bottom:12px}
+.script .dir{font-family:"DM Mono",monospace;font-size:12.5px;color:#FFEB99;display:block;margin:6px 0}
+.script p{margin:0 0 10px}
+.qcards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.qc{min-width:0;aspect-ratio:4/5;border-radius:4px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;font-family:"Playfair Display",serif;font-weight:500;font-size:19px;line-height:1.25;border:1px solid rgba(0,0,0,.06)}
+.qc small{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:400}
+.qc.a{background:#FFFFED;color:#212121}.qc.a small{color:#CC0000}
+.qc.b{background:#CC0000;color:#FFFFED}.qc.b small{color:#FFEB99}
+.qc.c{background:#FFEB99;color:#212121}.qc.c small{color:#CC0000}
+.qc.d{background:#262627;color:#F4F1EA}.qc.d small{color:#FFEB99}
+.slides{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sl{min-width:0;aspect-ratio:1/1;border-radius:4px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;font-family:"DM Sans",sans-serif;font-size:14px;line-height:1.45}
+.sl b{font-family:"Playfair Display",serif;font-weight:500;font-size:19px;line-height:1.25;display:block}
+.sl small{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.sl.r{background:#CC0000;color:#FFFFED}
+.sl.p{background:#F4F1EA;color:#212121;border:1px solid var(--rule)}
+.sl.k{background:#212121;color:#FFEB99}
+
+/* 05: pipeline + fan */
+.fan{display:grid;grid-template-columns:1fr 70px 1.4fr;align-items:center;gap:0}
+.seed{background:var(--card);border:1.5px solid var(--sage);border-radius:4px;padding:22px}
+.seed .k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage)}
+.seed h3{font-size:20px;margin:6px 0 8px}
+.seed p{margin:0;font-size:14.5px;color:var(--muted)}
+.fan svg{width:100%;height:260px;display:block}
+.fan svg path{fill:none;stroke:var(--sage);stroke-width:1.5}
+.outs{display:grid;gap:8px}
+.outs div{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:10px 16px;font-size:14.5px}
+.outs b{font-family:var(--display);font-weight:300;font-size:24px;color:var(--sage);line-height:1}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:14px 14px 16px;font-size:14px;line-height:1.5;min-width:0}
+.steps li::before{content:counter(s,decimal-leading-zero);display:block;font-family:var(--display);font-size:22px;color:var(--sage);margin-bottom:4px}
+.steps li b{display:block;font-size:14.5px;margin-bottom:2px}
+.steps li span{color:var(--muted);font-size:13.5px}
+.steps li.me{background:var(--sage-soft);border-color:var(--sage)}
+.legend{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;border:1px solid var(--rule);background:var(--card)}
+.legend i.me{background:var(--sage-soft);border-color:var(--sage)}
+.moves{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--card)}
+.moves>div{padding:18px;border-right:1px solid var(--rule)}
+.moves>div:last-child{border-right:none}
+.moves .n{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage)}
+.moves h3{font-size:18px;margin:4px 0 6px}
+.moves p{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+.traj{display:flex;justify-content:space-between;font-family:var(--display);font-style:italic;color:var(--sage);font-size:18px;padding:10px 18px 0}
+.calls .who{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:8px}
+.calls .bad{font-size:14px;color:var(--muted);text-decoration:line-through;margin-bottom:4px}
+
+/* 06: mapping */
+.potential{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--sage-soft);border:1px solid var(--sage);border-radius:999px;padding:3px 12px;margin-bottom:6px}
+.map{width:100%;border-collapse:collapse;font-size:15px}
+.map th{font-weight:400;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);text-align:left;padding:0 18px 10px 0}
+.map td{padding:14px 18px 14px 0;border-top:1px solid var(--rule);vertical-align:top}
+.map td:first-child{color:var(--muted);width:42%}
+.map td:nth-child(2){color:var(--sage);width:30px;padding-right:12px}
+
+/* 07 */
+.learn{counter-reset:l;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.learn .card::before{counter-increment:l;content:counter(l,decimal-leading-zero);font-family:var(--display);font-size:28px;color:var(--sage);display:block;line-height:1;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:4px;background:var(--card);overflow:hidden}
+.kpis div{padding:20px;border-right:1px solid var(--rule)}
+.kpis div:last-child{border-right:none}
+.kpis b{display:block;font-family:var(--display);font-weight:400;font-size:19px;margin-bottom:4px}
+.kpis span{font-size:14px;color:var(--muted)}
+.next{margin:0;padding-left:18px;display:grid;gap:6px;font-size:15.5px}
+
+.end{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.mail{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.mail span{font-family:var(--display);font-size:22px;user-select:all;word-break:break-all}
+.copy{font:400 13px var(--body);padding:7px 14px;border-radius:999px;border:1px solid var(--sage);background:transparent;color:var(--sage);cursor:pointer}
+.copy:hover{background:var(--sage-soft)}
+footer{border-top:1px solid var(--rule);padding-block:28px;color:var(--muted);font-size:13.5px}
+
+@media (max-width:860px){
+  .facts,.glance,.grid4,.qcards{grid-template-columns:repeat(2,1fr)}
+  .grid3,.meta-row,.out,.learn,.grid2{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .moves,.kpis{grid-template-columns:1fr 1fr}
+  .moves>div,.kpis>div{border-right:none;border-bottom:1px solid var(--rule)}
+  .flow{grid-template-columns:1fr}
+  .flow .arrow{transform:rotate(90deg);justify-self:center}
+  .fan{grid-template-columns:1fr}
+  .fan svg{display:none}
+  .seed{margin-bottom:12px}
+  .layer{grid-template-columns:1fr;gap:8px}
+  .arch{grid-template-columns:1fr}
+  .loop{display:none}
+  section{padding-block:52px}
+}
+@media (max-width:520px){
+  .facts,.glance,.qcards{grid-template-columns:1fr 1fr}
+  .slides{grid-template-columns:1fr}
+  .sl{aspect-ratio:auto;min-height:180px;gap:14px}
+  .moves,.kpis,.steps{grid-template-columns:1fr}
+  .traj{font-size:15px}
+  .timebar div{font-size:11px;padding:0 6px}
+  .tb4{font-size:0!important}
+  nav ul{gap:18px}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="name" href="index.html#home">Divya Bhagat</a>
+  <ul>
+    <li><a href="index.html#home">Home</a></li>
+    <li><a href="index.html#home-work">Work</a></li>
+    <li><a href="index.html#home-building">Products</a></li>
+    <li><a href="index.html#resume">Resume</a></li>
+  </ul>
+</div></nav>
+
+<main class="wrap page">
+  <a class="back" href="index.html#home-work">← All work</a>
+  <div class="eyebrow">Thinking on Paper · AI marketing workflow · 2026</div>
+  <h1>Scaling Creativity <em>with AI</em></h1>
+  <p class="lede">Designing a brand-grounded AI marketing engine, from strategy to execution.</p>
+
+  <div class="facts">
+    <div><b>1</b><span>essay of mine as the voice reference the engine learned from</span></div>
+    <div><b>3</b><span>new Substack essays drafted with it and published</span></div>
+    <div><b>34</b><span>Instagram assets produced: 9 live, 25 in the content bank</span></div>
+    <div><b>5</b><span>layers of context, rules and review behind every draft</span></div>
+  </div>
+  <p class="status"><b>Status:</b> v1, paused during my MBA and rebuilding in January 2027. The output above is real. Engagement hasn't been measured yet, so this page doesn't report any. <b>My role:</b> strategist, system designer and editor-in-chief. Claude drafted; I set the rules and made every final call.</p>
+  <div class="glance">
+    <div><div class="k">Problem</div><p>One founder, four channels, an MBA on the way, and a brand voice that breaks the moment it sounds generic.</p></div>
+    <div><div class="k">Insight</div><p>Don't ask AI to create more. Teach it the brand, then let it carry one idea into many formats.</p></div>
+    <div><div class="k">Build</div><p>Claude, connected to Notion, drafting from a codified voice guide, channel strategy and a custom reel skill.</p></div>
+    <div><div class="k">Result</div><p>3 essays and 34 Instagram assets in my voice, every one traceable to the essay it came from.</p></div>
+  </div>
+
+  <ul class="toc">
+    <li><a href="#problem">01 Problem</a></li>
+    <li><a href="#insight">02 Insight</a></li>
+    <li><a href="#architecture">03 Architecture</a></li>
+    <li><a href="#outputs">04 Inputs &amp; outputs</a></li>
+    <li><a href="#execution">05 Strategy to execution</a></li>
+    <li><a href="#value">06 Business value</a></li>
+    <li><a href="#learnings">07 Learnings</a></li>
+  </ul>
+</main>
+
+<!-- 01 -->
+<section id="problem"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">01 · The business problem</div>
+    <h2>More channels than hours, and a voice that couldn't afford to sound generic</h2>
+    <p>Thinking on Paper is my early-stage venture: structured thinking tools for curious, ambitious people who are sceptical of wellness content. I was running it alone.</p>
+  </div>
+
+  <div class="lbl" style="margin-top:0">How my time had to be split</div>
+  <div class="timebar" role="img" aria-label="Time allocation: Substack 40%, Workshops 30%, Instagram 20%, everything else 10%">
+    <div class="tb1">Substack 40%</div><div class="tb2">Workshops 30%</div><div class="tb3">Instagram 20%</div><div class="tb4">Other 10%</div>
+  </div>
+  <p class="note" style="margin-top:8px">From the channel strategy I wrote at the start. Instagram got the smallest slice but needed the most output.</p>
+
+  <div class="grid4 cons" style="margin-top:28px">
+    <div class="card"><div class="ic">1</div><h3>Solo founder</h3><p>Workshops, essays, Instagram and product, all run by one person.</p></div>
+    <div class="card"><div class="ic">⏱</div><h3>A hard deadline</h3><p>MBA orientation in July 2026. Content had to keep moving without me at the desk.</p></div>
+    <div class="card"><div class="ic">“</div><h3>A fragile voice</h3><p>Dry, specific, anti-wellness. Generic copy, human or AI, would erode the positioning.</p></div>
+    <div class="card"><div class="ic">↺</div><h3>Lost context</h3><p>Every new AI session started from zero. I kept re-explaining the brand.</p></div>
+  </div>
+</div></section>
+
+<!-- 02 -->
+<section id="insight"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">02 · My strategic insight</div>
+    <h2>The constraint wasn't writing speed. It was carrying the thinking and the voice into every format.</h2>
+    <p>So I designed the engine around three decisions, before writing a single prompt.</p>
+  </div>
+
+  <div class="grid3">
+    <div class="card"><div class="k">Decision 1</div><h3>Write once, distribute many</h3><p>Long-form essays are the seed. Instagram extracts from them instead of starting from a blank page.</p></div>
+    <div class="card"><div class="k">Decision 2</div><h3>Context before content</h3><p>Encode the voice, audience and strategy first, so the AI starts from the brand, not from a generic prompt.</p></div>
+    <div class="card"><div class="k">Decision 3</div><h3>Human as the quality gate</h3><p>AI drafts and organises. I own positioning, taste and the final call on everything that ships.</p></div>
+  </div>
+
+  <div class="lbl">Each channel got one job</div>
+  <div class="flow">
+    <div class="card"><div class="role">Trust engine</div><h3>Substack</h3><p>Where the thinking lives in full.</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="card"><div class="role">Proof</div><h3>Workshops</h3><p>Real moments and testimonials, shared with permission.</p></div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="card"><div class="role">Discovery layer</div><h3>Instagram</h3><p>Distribution of ideas that already exist.</p></div>
+  </div>
+  <blockquote class="pq" style="margin-top:30px">“If you're writing Instagram content from scratch, something has gone wrong.”<cite>The rule from my channel strategy that the whole engine is built on</cite></blockquote>
+</div></section>
+
+<!-- 03 -->
+<section id="architecture"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">03 · The AI workflow architecture</div>
+    <h2>Five layers: what the AI knows, where it reads and writes, what rules it follows, and who signs off</h2>
+    <p>Every session loads the same brand context. When my corrections settled into a pattern, I wrote them back into the rules, so the system got sharper instead of repeating mistakes.</p>
+  </div>
+
+  <div class="arch">
+    <div class="layers">
+      <div class="layer"><div><div class="n">Layer 1</div><h3>Persistent context</h3></div>
+        <div class="chips"><span class="chip">Brand Voice Guide v4 (10 sections)</span><span class="chip">Channel strategy</span><span class="chip">Content funnel</span><span class="chip">4 standing instructions</span><span class="chip">Project memory file</span></div></div>
+      <div class="layer"><div><div class="n">Layer 2</div><h3>Source of truth</h3></div>
+        <div class="chips"><span class="chip">Notion via MCP</span><span class="chip">Essay repository</span><span class="chip">Instagram posts database</span><span class="chip">Testimonials</span></div></div>
+      <div class="layer"><div><div class="n">Layer 3</div><h3>Codified frameworks</h3></div>
+        <div class="chips"><span class="chip">Custom reel-writing skill</span><span class="chip">Voice test</span><span class="chip">Say This, Not That</span><span class="chip">Banned words</span><span class="chip">1 essay → many assets map</span></div></div>
+      <div class="layer"><div><div class="n">Layer 4</div><h3>Execution</h3></div>
+        <div class="chips"><span class="chip">Claude drafts and extracts</span><span class="chip">Writes back to Notion</span><span class="chip">Canva build specs</span><span class="chip">Substack + Instagram</span></div></div>
+      <div class="layer human"><div><div class="n">Layer 5</div><h3>Human review</h3></div>
+        <div class="chips"><span class="chip">I supply raw material</span><span class="chip">Review</span><span class="chip">Correct</span><span class="chip">Approve</span><span class="chip">Film, build, publish</span></div></div>
+    </div>
+    <div class="loop" aria-hidden="true"><span>Corrections become rules</span></div>
+  </div>
+
+  <div class="lbl">The Notion database Claude wrote into, so every asset is tagged and traceable</div>
+  <div class="tablewrap"><table class="schema">
+    <tr><th>Property</th><th>Values</th><th>Why it matters</th></tr>
+    <tr><td>Format</td><td><span class="tag">Reel</span><span class="tag">Carousel</span><span class="tag">Quote Card</span><span class="tag">Talking Head</span></td><td class="muted">Routes each draft to the right format rules</td></tr>
+    <tr><td>Funnel stage</td><td><span class="tag">TOFU</span><span class="tag">MOFU</span><span class="tag">BOFU</span></td><td class="muted">Keeps the mix balanced across the journey</td></tr>
+    <tr><td>Bucket</td><td><span class="tag">Brand</span><span class="tag">Education</span><span class="tag">Product</span><span class="tag">Event</span></td><td class="muted">Shows what each post is for</td></tr>
+    <tr><td>Status</td><td><span class="tag">Ideation</span><span class="tag">Pending</span><span class="tag">Ready</span><span class="tag">Posted</span></td><td class="muted">Separates drafts from approved work</td></tr>
+    <tr><td>Source essay</td><td>Relation to the essay repository</td><td class="muted">Every asset traces back to the idea it came from</td></tr>
+  </table></div>
+</div></section>
+
+<!-- 04 -->
+<section id="outputs"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">04 · Actual inputs and generated outputs</div>
+    <h2>What went in, and what came out</h2>
+    <p>Everything below is real and quoted as it was written or published. Output mockups use Thinking on Paper's own brand palette and type.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="k">Input · standing instructions</div>
+      <ul class="rules">
+        <li>Do not use jargons</li>
+        <li>Use subtle/cheeky humor wherever possible</li>
+        <li>Do not use long dashes</li>
+        <li>Always use my brand voice and brand color palette to write my documents</li>
+      </ul></div>
+    <div class="card"><div class="k">Input · voice rules</div>
+      <table class="say">
+        <tr><th>Say this</th><th>Not that</th></tr>
+        <tr><td>Come with your mess. Leave with a map.</td><td>Join our workshop and transform your life!</td></tr>
+        <tr><td>Clarity feels better than control.</td><td>We hope this helped you on your wellness journey!</td></tr>
+      </table></div>
+  </div>
+
+  <div class="lbl">Output · long form and short form</div>
+  <div class="out">
+    <div class="doc">
+      <div class="src">Substack essay · drafted with the engine · published</div>
+      <h4>Why Clarity Is the Hottest Skill in 2026</h4>
+      <p>I have a friend who resigned from her job the way most people decide what to have for lunch.</p>
+      <p>No six-week spiral. No late-night voice notes to three different people who all said different things. She sat with it, got clear, and handed in her notice on a Thursday. Started something new the following Monday.</p>
+      <p class="pull">Clarity isn't confidence. It's just thinking that finished.</p>
+    </div>
+    <div class="script">
+      <div class="src">Reel script · binder listicle</div>
+      <span class="dir">[Look at camera. Slight smirk.]</span>
+      <p>“I made this list after a very productive week where I figured out absolutely nothing.”</p>
+      <p><b>1.</b> Watching 14 productivity videos instead of making one decision. The research IS the avoidance.</p>
+      <p><b>2.</b> Asking five people for advice when you already know your answer. You are not looking for input. You are looking for permission.</p>
+      <span class="dir">Binder open on lap, colored tabs visible on side, red pen on ear. Seated. Natural light.</span>
+    </div>
+  </div>
+
+  <div class="lbl">Output · quote cards pulled from the essays, not invented separately</div>
+  <div class="qcards">
+    <div class="qc a"><small>Quote card · TOFU</small>Clarity isn't confidence. It's just thinking that finished.</div>
+    <div class="qc b"><small>Quote card · MOFU</small>Clear communication is downstream of clear thinking.</div>
+    <div class="qc c"><small>Quote card · MOFU</small>Reflection without action is just fancy wallowing.</div>
+    <div class="qc d"><small>Quote card · MOFU</small>Mental clutter isn't a mood.</div>
+  </div>
+
+  <div class="lbl">Output · testimonial carousel built from real attendee words</div>
+  <div class="slides">
+    <div class="sl r"><small>Slide 1 · cover</small><b>Things people didn't expect to notice in a 2.5-hour workshop.</b><span>(From an actual room. Shared with permission.)</span></div>
+    <div class="sl p"><small>Testimonial</small><b>“I always thought I was ambitious. Turns out I'd been misreading anxiety as ambition the whole time.”</b><span>First-time attendee</span></div>
+    <div class="sl k"><small>Close</small><b>If “just journal it” has never been enough for you, this workshop is.</b><span></span></div>
+  </div>
+  <p class="note">Also produced: a Darwin essay that tests six decision tools on a single decision, reel scripts for a “Questions from the Room” series, captions, a content calendar and slide-by-slide Canva build specs.</p>
+</div></section>
+
+<!-- 05 -->
+<section id="execution"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">05 · Strategy to execution</div>
+    <h2>One essay in. A tagged, scheduled set of channel assets out.</h2>
+    <p>A real example: the Clarity essay. Claude proposed eight quote cards with copy, colour direction and rationale. I picked five. They went into Notion tagged by funnel stage and linked back to the essay.</p>
+  </div>
+
+  <div class="fan">
+    <div class="seed"><div class="k">Seed</div><h3>Why Clarity Is the Hottest Skill in 2026</h3><p>Substack essay, drafted with the engine and published</p></div>
+    <svg viewBox="0 0 70 260" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 130 C35 130 35 26 70 26"/><path d="M0 130 C35 130 35 78 70 78"/><path d="M0 130 C35 130 35 130 70 130"/><path d="M0 130 C35 130 35 182 70 182"/><path d="M0 130 C35 130 35 234 70 234"/>
+    </svg>
+    <div class="outs">
+      <div><span>Instagram assets linked to this essay in Notion</span><b>9</b></div>
+      <div><span>Quote cards proposed by Claude</span><b>8</b></div>
+      <div><span>Quote cards I kept</span><b>5</b></div>
+      <div><span>Tagged by funnel stage</span><b>TOFU · MOFU</b></div>
+      <div><span>Linked to the source essay</span><b>✓</b></div>
+    </div>
+  </div>
+
+  <div class="lbl">A format framework, turned into a reusable Claude skill</div>
+  <div class="moves">
+    <div><div class="n">Move 1</div><h3>Hook</h3><p>A specific behaviour, seen in someone else first.</p></div>
+    <div><div class="n">Move 2</div><h3>Flip</h3><p>Name the question the brain is actually asking.</p></div>
+    <div><div class="n">Move 3</div><h3>Name it</h3><p>The concept only after the viewer has felt it.</p></div>
+    <div><div class="n">Move 4</div><h3>Land it</h3><p>One physical exercise on paper. Under 60 seconds.</p></div>
+  </div>
+  <div class="traj" aria-label="Emotional trajectory"><span>oh yeah, oh yeah</span><span>→ oh?</span><span>→ wow</span></div>
+  <p class="note">I built this after reverse-engineering reference reels, then had it saved as a skill with a seven-question self-check Claude runs before showing me a script.</p>
+
+  <div class="lbl">Where judgment came in, both ways</div>
+  <div class="grid3 calls">
+    <div class="card"><div class="who">I redirected the AI</div><div class="bad">“Overthinker” framing</div><p>Attracts an anxious audience, not the curious, ambitious one I want. Cut from all copy.</p></div>
+    <div class="card"><div class="who">I rejected and rebuilt</div><div class="bad">First carousel designs</div><p>I called them “blah”: brand colours, no contrast. Rebuilt with the full palette sequenced across slides.</p></div>
+    <div class="card"><div class="who">The AI pushed back, I agreed</div><div class="bad">A rose as a reel prop</div><p>Claude flagged it as off-tone for a dry, observational brand. We used coloured tabs and a red pen instead.</p></div>
+  </div>
+</div></section>
+
+<!-- 06 -->
+<section id="value"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">06 · Business value and enterprise applications</div>
+    <span class="potential">Potential, not measured</span>
+    <h2>The pattern travels: grounded context, one-to-many extraction, human sign-off</h2>
+    <p>I built this for one brand. The same design answers problems that larger marketing teams face at scale.</p>
+  </div>
+
+  <div class="lbl">How it maps to product marketing</div>
+  <div class="tablewrap"><table class="map">
+    <tr><th>In Thinking on Paper</th><th></th><th>In a product marketing team</th></tr>
+    <tr><td>Brand voice guide loaded into every session</td><td>→</td><td>Positioning, voice and approved claims as grounding for every AI draft</td></tr>
+    <tr><td>Essay as seed, extracted into posts</td><td>→</td><td>Launch brief as seed, extracted into blog, social, email and sales enablement variants by funnel stage</td></tr>
+    <tr><td>Custom reel-writing skill</td><td>→</td><td>Format guardrails for announcements, release notes and customer stories</td></tr>
+    <tr><td>Notion database with a source-essay link</td><td>→</td><td>A content tracker where every asset traces back to an approved message</td></tr>
+    <tr><td>Correct, then codify</td><td>→</td><td>Brand and legal review that gets lighter as recurring fixes become rules</td></tr>
+  </table></div>
+  <p class="note">Honest limit: v1 relies on one person's taste as the quality gate. A team version would need defined roles, approval steps and metrics that don't exist yet.</p>
+</div></section>
+
+<!-- 07 -->
+<section id="learnings"><div class="wrap">
+  <div class="sh">
+    <div class="eyebrow">07 · Learnings and next steps</div>
+    <h2>What v1 taught me, and how v2 will be measured</h2>
+  </div>
+
+  <div class="learn">
+    <div class="card"><h3>AI moved the bottleneck</h3><p>The engine produced 34 Instagram assets; I published 9. Creation stopped being the constraint. Publishing became it.</p></div>
+    <div class="card"><h3>Know where AI should stop</h3><p>From May 2026 I went back to writing essay drafts myself and used Claude for structure and feedback. Short-form extraction stayed with the engine.</p></div>
+  </div>
+
+  <div class="lbl">v2 measurement plan, before the January 2027 relaunch</div>
+  <div class="kpis">
+    <div><b>Saves per post</b><span>Saves signal “I'll need this later”, more than likes do</span></div>
+    <div><b>Subscribers from Instagram</b><span>Does distribution actually feed the trust engine?</span></div>
+    <div><b>Posting consistency</b><span>Published versus planned, the v1 gap</span></div>
+  </div>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card"><div class="k">Next</div>
+      <ul class="next">
+        <li>Record a baseline first, then track for 8 to 12 weeks</li>
+        <li>Add a “Posted” step and pull analytics back into Notion per asset</li>
+        <li>Schedule the 25-asset content bank</li>
+        <li>Turn more corrections into skills: carousels, captions, essay extraction</li>
+      </ul></div>
+    <div class="card" style="display:flex;align-items:center"><blockquote class="pq">AI scaled the execution. The strategy, the taste and the final call stayed mine, and that's the part I'd bring to any team.</blockquote></div>
+  </div>
+</div></section>
+
+<section id="contact"><div class="wrap">
+  <div class="end">
+    <div class="links"><a href="index.html#home-work">← All work</a><a href="https://bhagatdivya.substack.com/" target="_blank" rel="noopener">Read the essays on Substack ↗</a></div>
+  </div>
+  <div class="eyebrow" style="margin:40px 0 12px">Say hello</div>
+  <p style="margin:0 0 14px;color:var(--muted)">Looking for a Summer 2027 MBA internship in product marketing.</p>
+  <div class="mail"><span id="email">hello.divyabhagat@gmail.com</span><button class="copy" id="copyBtn" type="button">Copy</button></div>
+  <div class="links"><a href="https://www.linkedin.com/in/divya-bhagat-9651961b4/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+</div></section>
+
+<footer><div class="wrap">© 2026 Divya Bhagat · Rochester, NY</div></footer>
+
+<script>
+document.getElementById('copyBtn').addEventListener('click',function(){
+  var b=this,t=document.getElementById('email').textContent;
+  function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1600)}
+  function fallback(){var r=document.createRange();r.selectNodeContents(document.getElementById('email'));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'}
+  try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}
+});
+</script>
+</body>
+</html>
